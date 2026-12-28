@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Атлас — Конструктор стран</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div>
+      <div class="brand">
+        <svg width="37" height="37" viewBox="0 0 40 40">
+          <path
+            fill="#354fe5"
+            d="M5 6Q14 1 22 5T37 5V26Q30 30 21 26T9 26V38H5Z"
+          />
+          <path
+            fill="white"
+            d="M20 8Q21 15 28 16Q21 17 20 24Q19 17 12 16Q19 15 20 8"
+          /></svg
+        >Атлас<span>Конструктор стран</span>
+      </div>
+      <button id="new">Новая страна</button>
+    </div>
+  </header>
+  <main>
+    <div id="collection" hidden>
+      <div class="row top">
+        <h2>Коллекция стран <small id="total"></small></h2>
+        <div class="tools" id="nav"></div>
+      </div>
+      <div id="rail"></div>
+    </div>
+    <div class="workspace">
+      <form class="box left" id="editor">
+        <div class="row">
+          <h1>Конструктор флага</h1>
+          <div class="tools" id="tools"></div>
+        </div>
+        <div class="stage">
+          <div id="preview"></div>
+          <div id="positionTools" hidden>
+            <button type="button" id="moveOrigin">Двигать центр</button
+            ><button type="button" id="homeOrigin">Вернуть центр</button>
+          </div>
+        </div>
+        <div id="tints" hidden></div>
+        <div id="sizes" hidden></div>
+        <div class="paintbar">
+          <button type="button" id="brush" aria-pressed="false">Кисть</button>
+          <label class="ink" title="Цвет кисти"
+            ><input
+              id="ink"
+              aria-label="Цвет кисти"
+              type="color"
+              value="#ffb521"
+          /></label>
+          <span id="brushTip"
+            >Нажмите на участок флага или символ, чтобы изменить цвет.</span
+          >
+          <button
+            type="button"
+            id="resetFills"
+            title="Сбросить отдельные заливки"
+          >
+            Сбросить
+          </button>
+        </div>
+        <input
+          type="color"
+          id="partPicker"
+          tabindex="-1"
+          aria-label="Цвет участка"
+        />
+        <div class="fields">
+          <label
+            >Название страны<input
+              type="text"
+              id="country"
+              required
+              pattern=".*\S.*"
+              maxlength="48"
+              placeholder="Например, Солария" /></label
+          ><label
+            >Столица<input
+              type="text"
+              id="capital"
+              required
+              pattern=".*\S.*"
+              maxlength="48"
+              placeholder="Например, Аврора"
+          /></label>
+        </div>
+        <div class="actions">
+          <button id="save"></button
+          ><button type="button" id="delete" hidden></button>
+        </div>
+      </form>
+      <aside class="box">
+        <section>
+          <h3>Форма флага</h3>
+          <div id="shape" class="group shape"></div>
+        </section>
+        <section>
+          <div class="row">
+            <h3 style="margin: 0">Слои узора</h3>
+            <button id="plusPattern" type="button">＋ Добавить слой</button>
+          </div>
+          <div id="patterns"></div>
+          <div id="stackOptions">
+            <div id="patternBar"></div>
+            <label id="alpha"
+              >Непрозрачность<input
+                type="range"
+                min="0"
+                max="100"
+                id="opacity" /><output id="opacityText"></output
+            ></label>
+            <label id="cutLabel"
+              ><input type="checkbox" id="cut" /> Прозрачный фон</label
+            >
+          </div>
+        </section>
+        <section>
+          <h3>Узор слоя</h3>
+          <div id="count" class="group count"></div>
+          <div id="direction" class="group direction"></div>
+          <div id="settings" hidden></div>
+        </section>
+        <section>
+          <h3>Цвета слоя</h3>
+          <div id="colors" class="group"></div>
+        </section>
+        <section>
+          <div class="row">
+            <h3 style="margin: 0">Элементы</h3>
+            <small id="symbolCount"></small>
+          </div>
+          <input
+            type="search"
+            id="searchSymbols"
+            placeholder="Поиск по всем элементам"
+            aria-label="Поиск по всем элементам"
+          />
+          <select id="catalog" aria-label="Раздел элементов"></select>
+          <p id="noMatches" hidden>
+            Ничего не найдено. Попробуйте другое название.
+          </p>
+          <div class="elements" id="elements"></div>
+          <div id="layers" hidden></div>
+          <div id="adjust" class="group" hidden></div>
+          <p class="hint" id="hint">
+            Нажмите на элемент, чтобы добавить его на флаг. Перетаскивайте мышью
+            или пальцем.
+          </p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <script src="editor.js"></script>
+</html>
