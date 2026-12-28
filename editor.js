@@ -3450,6 +3450,22 @@ function swatch(parent, obj, k, label) {
   update();
   $(parent).append(box);
 }
+function removeSelectedItem() {
+  if (!data.items[selected] || drag) return;
+  change(() => {
+    data.items.splice(selected, 1);
+    selected = -1;
+  });
+}
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Delete" && event.key !== "Backspace") return;
+  if (event.defaultPrevented || event.isComposing || event.repeat ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+      event.target.isContentEditable || event.target.closest("input, textarea, select") ||
+      !data.items[selected] || drag) return;
+  event.preventDefault();
+  removeSelectedItem();
+});
 function adjust() {
   let a = $("adjust"),
     e = data.items[selected];
@@ -3532,12 +3548,8 @@ function adjust() {
       selected = data.items.push(copy) - 1;
     }),
   );
-  button("adjust", "Убрать элемент", icon("trash"), () =>
-    change(() => {
-      data.items.splice(selected, 1);
-      selected = -1;
-    }),
-  );
+  button("adjust", "Убрать элемент (Delete)", icon("trash"), removeSelectedItem)
+    .setAttribute("aria-keyshortcuts", "Delete Backspace");
 }
 function layered(d) {
   if (d.stack) return d;
