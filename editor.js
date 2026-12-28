@@ -3457,12 +3457,44 @@ function removeSelectedItem() {
     selected = -1;
   });
 }
+let copiedItem = null;
+let pasteOffset = 0;
+
+function duplicateItem(source, step = 1) {
+  change(() => {
+    brushMode(false);
+    const copy = clone(source);
+    copy.x += (source.x > 300 ? -1 : 1) * 32 * step;
+    copy.y += (source.y > 200 ? -1 : 1) * 22 * step;
+    bound(copy);
+    selected = data.items.push(copy) - 1;
+  });
+}
+
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Delete" && event.key !== "Backspace") return;
-  if (event.defaultPrevented || event.isComposing || event.repeat ||
-      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+  if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
       event.target.isContentEditable || event.target.closest("input, textarea, select") ||
-      !data.items[selected] || drag) return;
+      drag || stroke) return;
+  const item = data.items[selected];
+  if (event.ctrlKey || event.metaKey) {
+    // Physical keys also work with the Russian keyboard layout.
+    const code = event.code || "Key" + event.key.toUpperCase();
+    if (code === "KeyC" && item && !window.getSelection()?.toString()) {
+      event.preventDefault();
+      if (event.repeat) return;
+      copiedItem = clone(item);
+      pasteOffset = 0;
+      toast("Элемент скопирован");
+    } else if (code === "KeyV" && copiedItem) {
+      event.preventDefault();
+      if (!event.repeat) duplicateItem(copiedItem, (pasteOffset++ % 8) + 1);
+    } else if (code === "KeyD" && item) {
+      event.preventDefault();
+      if (!event.repeat) duplicateItem(item);
+    }
+    return;
+  }
+  if (!item || event.repeat || !["Delete", "Backspace"].includes(event.key)) return;
   event.preventDefault();
   removeSelectedItem();
 });
@@ -3541,13 +3573,8 @@ function adjust() {
       delete e.h;
     }),
   );
-  button("adjust", "Дублировать", icon("copy"), () =>
-    change(() => {
-      let copy = { ...e, x: e.x + 45, y: e.y + 30 };
-      bound(copy);
-      selected = data.items.push(copy) - 1;
-    }),
-  );
+  button("adjust", "Дублировать (Ctrl+D / ⌘D)", icon("copy"), () => duplicateItem(e))
+    .setAttribute("aria-keyshortcuts", "Control+D Meta+D");
   button("adjust", "Убрать элемент (Delete)", icon("trash"), removeSelectedItem)
     .setAttribute("aria-keyshortcuts", "Delete Backspace");
 }
